@@ -31,6 +31,7 @@
       rel="annatoria-loading-page"
     />
     <link rel="stylesheet" href="annatoria.css" />
+    <link rel="stylesheet" href="annatoria.motion.css" />
 
     <!-- ============================================================
        OPEN GRAPH (WhatsApp, iMessage, Facebook, LinkedIn, Slack)
@@ -464,15 +465,16 @@
       <!-- Big left headline -->
       <div class="ann-editorial__content" data-stagger>
         <div class="ann-editorial__eyebrow" data-reveal-child>
-          <span class="ann-editorial__dash"></span> The Annatoria Project
+          <span class="ann-editorial__dash"></span> The Ministry in Music
         </div>
         <h2 class="ann-editorial__headline" data-reveal-child>
-          A new way of<br />
-          moving through<br />
-          sound.
+          A voice lifted<br />
+          to glorify<br />
+          God.
         </h2>
         <p class="ann-editorial__sub" data-reveal-child>
-          What if a voice could travel through time?<br />
+          Worship and testimony in every song — ministering hope,
+          healing, and faith to all who listen.<br />
           Just press play.
         </p>
         <a class="ann-btn ann-btn--primary" href="#music" data-reveal-child>
@@ -508,6 +510,14 @@
         </div>
       </div>
     </section>
+
+    <!-- ========== MOTION: MARQUEE TICKER ========== -->
+    <div class="ann-marquee" aria-hidden="true">
+      <div class="ann-marquee__track">
+        <span>Daughter of a King <b>✦</b> Fireflies — Out Now <b>✦</b> Multi-Award Winning <b>✦</b> Daughter of a King <b>✦</b> Fireflies — Out Now <b>✦</b> Multi-Award Winning <b>✦</b>&nbsp;</span>
+        <span>Daughter of a King <b>✦</b> Fireflies — Out Now <b>✦</b> Multi-Award Winning <b>✦</b> Daughter of a King <b>✦</b> Fireflies — Out Now <b>✦</b> Multi-Award Winning <b>✦</b>&nbsp;</span>
+      </div>
+    </div>
 
     <div class="nav-scroll w-hidden-medium w-hidden-small w-hidden-tiny">
       <div class="scroll-bar">
@@ -1420,6 +1430,11 @@
         </div>
       </section>
 
+      <!-- ========== MOTION: GIANT WORD ========== -->
+      <div class="ann-giant" aria-hidden="true">
+        <span class="ann-giant__word">ANNATORIA</span>
+      </div>
+
       <!-- ========== NEW: BOTTOM MEDIA STRIP ========== -->
       <div class="ann-strip">
         <div class="ann-strip__item" data-reveal-child data-stagger>
@@ -1452,7 +1467,13 @@
         </div>
 
 
-        <br />Created by DaveOzay☦
+        <br />Created by
+        <a
+          href="https://daveozay.onrender.com"
+          target="_blank"
+          rel="noopener"
+          >DaveOzay☦</a
+        >
       </footer>
     </div>
 
@@ -1482,6 +1503,19 @@
       </button>
     </div>
 
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"
+      defer
+    ></script>
     <script src="annatoria.js" defer></script>
+    <script src="annatoria.motion.js" defer></script>
   </body>
 </html>

@@ -1,0 +1,309 @@
+/* ============================================================
+   ANNATORIA — GSAP MOTION LAYER STYLES (additive)
+   Only takes effect when `body.has-gsap` is present, which the
+   motion script adds solely after GSAP loads and reduced-motion
+   is off. Without it, every rule below is inert.
+   ============================================================ */
+
+/* --- Scroll progress bar --- */
+.ann-motion-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 9999;
+  background: linear-gradient(
+    90deg,
+    var(--anna-accent, #e8b4b8),
+    var(--anna-accent-2, #c08497)
+  );
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* --- Hand transform control of magnetic elements to GSAP.
+       Colors/borders still transition in CSS; movement is
+       smoother under GSAP's quickTo + elastic release. --- */
+body.has-gsap .ann-btn,
+body.has-gsap .ann-track__play {
+  transition-property: background-color, color, border-color, filter;
+  will-change: transform;
+}
+
+/* --- Hint the compositor for scrubbed wrappers --- */
+body.has-gsap .ann-editorial__collage,
+body.has-gsap .ann-strip {
+  will-change: transform;
+}
+
+/* ============================================================
+   MARQUEE BAND — infinite ticker, skewed by scroll velocity
+   ============================================================ */
+.ann-marquee {
+  overflow: hidden;
+  border-top: 1px solid var(--anna-line);
+  border-bottom: 1px solid var(--anna-line);
+  padding: var(--anna-space-3) 0;
+  background: var(--anna-bg);
+  will-change: transform;
+}
+
+.ann-marquee__track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: ann-marquee-roll 26s linear infinite;
+  will-change: transform;
+}
+
+.ann-marquee:hover .ann-marquee__track {
+  animation-play-state: paused;
+}
+
+.ann-marquee__track span {
+  font-family: var(--anna-font-display);
+  font-size: clamp(1.4rem, 3.4vw, 2.4rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--anna-text-2);
+  padding-right: 0.6em;
+}
+
+.ann-marquee__track span b {
+  color: var(--anna-accent);
+  font-weight: inherit;
+}
+
+@keyframes ann-marquee-roll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ============================================================
+   GIANT WORD BAND — huge outline text, scrubbed sideways
+   ============================================================ */
+.ann-giant {
+  overflow: hidden;
+  padding: var(--anna-space-5) 0 var(--anna-space-4);
+  user-select: none;
+}
+
+.ann-giant__word {
+  display: block;
+  white-space: nowrap;
+  text-align: center;
+  font-family: var(--anna-font-display);
+  font-size: clamp(4rem, 17vw, 15rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--anna-line-2);
+  opacity: 0.9;
+  will-change: transform;
+}
+
+@supports not (-webkit-text-stroke: 1px black) {
+  .ann-giant__word {
+    color: var(--anna-text-2);
+  }
+}
+
+/* ============================================================
+   MASKED CHAR REVEAL — JS splits headlines into these
+   ============================================================ */
+.m-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em; /* descenders stay visible */
+  margin-bottom: -0.08em;
+}
+
+.m-char {
+  display: inline-block;
+  white-space: pre;
+  will-change: transform;
+}
+
+/* ============================================================
+   AMBIENT AURA — slow drifting color blobs over the page
+   ============================================================ */
+.ann-aura {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.ann-aura__blob {
+  position: absolute;
+  width: 44vmax;
+  height: 44vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+}
+
+.ann-aura__blob--1 {
+  top: -10%;
+  left: -8%;
+  background: radial-gradient(
+    circle,
+    rgba(232, 176, 75, 0.13),
+    transparent 65%
+  );
+}
+
+.ann-aura__blob--2 {
+  top: 35%;
+  right: -12%;
+  background: radial-gradient(
+    circle,
+    rgba(201, 138, 43, 0.1),
+    transparent 65%
+  );
+}
+
+.ann-aura__blob--3 {
+  bottom: -15%;
+  left: 22%;
+  background: radial-gradient(
+    circle,
+    rgba(232, 180, 184, 0.09),
+    transparent 65%
+  );
+}
+
+/* ============================================================
+   CURSOR GLOW — soft light trailing the pointer (fine pointers)
+   ============================================================ */
+.ann-cursor,
+.ann-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9998;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.ann-cursor {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: var(--anna-accent);
+  box-shadow:
+    0 0 12px var(--anna-accent),
+    0 0 42px rgba(232, 176, 75, 0.55);
+}
+
+.ann-cursor-ring {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 1px solid rgba(232, 176, 75, 0.55);
+  transition:
+    width 0.35s ease,
+    height 0.35s ease,
+    margin 0.35s ease,
+    border-color 0.35s ease,
+    background-color 0.35s ease;
+}
+
+body.cursor-hot .ann-cursor-ring {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-color: rgba(232, 176, 75, 0.9);
+  background-color: rgba(232, 176, 75, 0.08);
+}
+
+/* ============================================================
+   CARD SPOTLIGHT — light follows the mouse inside cards
+   ============================================================ */
+body.has-gsap .ann-social__card,
+body.has-gsap .ann-release,
+body.has-gsap .ann-track {
+  position: relative;
+}
+
+body.has-gsap .ann-social__card::after,
+body.has-gsap .ann-release::after,
+body.has-gsap .ann-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.1),
+    transparent 70%
+  );
+}
+
+body.has-gsap .ann-social__card:hover::after,
+body.has-gsap .ann-release:hover::after,
+body.has-gsap .ann-track:hover::after {
+  opacity: 1;
+}
+
+/* ============================================================
+   SHINE SWEEP — light glides across gallery images on hover
+   ============================================================ */
+body.has-gsap .ann-moment,
+body.has-gsap .ann-strip__item {
+  position: relative;
+}
+
+body.has-gsap .ann-moment::after,
+body.has-gsap .ann-strip__item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 58%
+  );
+  transform: translateX(-130%);
+  transition: transform 1s ease;
+}
+
+body.has-gsap .ann-moment:hover::after,
+body.has-gsap .ann-strip__item:hover::after {
+  transform: translateX(130%);
+}
+
+/* ============================================================
+   BUTTON ARROWS — nudge forward on hover
+   ============================================================ */
+body.has-gsap .ann-btn__arrow {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+body.has-gsap .ann-btn:hover .ann-btn__arrow {
+  transform: translateX(5px);
+}
+
+/* --- Never show the bar / hints for reduced motion --- */
+@media (prefers-reduced-motion: reduce) {
+  .ann-motion-progress {
+    display: none;
+  }
+  .ann-marquee__track {
+    animation: none;
+  }
+}

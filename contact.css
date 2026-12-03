@@ -139,6 +139,30 @@
         min-width: 24px;
       }
 
+      /* Narrow phones: the two step labels (~400px) overflow the row,
+         so show numbered dots only. */
+      @media (max-width: 480px) {
+        .ann-steps {
+          gap: var(--anna-space-2);
+        }
+
+        .ann-step {
+          font-size: 0;
+          letter-spacing: 0;
+          gap: 0;
+        }
+
+        .ann-step__num {
+          font-size: 11px;
+        }
+      }
+
+      @media (max-width: 767px) {
+        .ann-contact {
+          padding-top: 150px;
+        }
+      }
+
       /* Form grid — two columns on wider screens */
       .ann-form__row {
         display: grid;

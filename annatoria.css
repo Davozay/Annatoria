@@ -486,11 +486,6 @@ body.body-5 {
   color: var(--anna-text);
 }
 
-.ann-side__link:hover::after,
-.ann-side__link[aria-current="page"]::after {
-  transform: translateX(-50%) scaleX(1);
-}
-
 .ann-side__link.small {
   font-size: 10px;
   letter-spacing: 0.16em;
@@ -525,6 +520,44 @@ body.body-5 {
   transform: rotate(180deg) translateY(2px);
 }
 
+/* Short laptop viewports: the 6 vertical links + footer (~750px) can
+   overflow the rail, so gaps shrink with viewport height and the rail
+   scrolls invisibly as a last resort (never clips a link). */
+@media (min-width: 768px) {
+  .ann-side {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .ann-side::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ann-side__nav {
+    gap: clamp(10px, 3vh, var(--anna-space-4));
+  }
+
+  .ann-side__foot {
+    gap: clamp(8px, 2vh, var(--anna-space-3));
+  }
+}
+
+@media (min-width: 768px) and (max-height: 760px) {
+  .ann-side {
+    padding: 16px 0;
+  }
+
+  .ann-side__link {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    padding: 6px 4px;
+  }
+
+  .ann-side__cta {
+    font-size: 10px;
+    padding: 10px 6px;
+  }
+}
 
 
 
@@ -538,10 +571,13 @@ body.body-5 {
 
 
 
-/* Push all page content to the right of the rail on desktop */
+
+/* Push all page content clear of the rail on desktop.
+   The rail is fixed to the RIGHT, so the offset must be padding-right —
+   padding-left shoved content underneath the rail on laptop widths. */
 @media (min-width: 768px) {
   body.body-5 {
-    padding-left: var(--anna-side-w);
+    padding-right: var(--anna-side-w);
   }
 
   .ann-hero__inner,
@@ -569,6 +605,14 @@ body.body-5 {
   padding: var(--anna-space-8) var(--anna-gutter);
   max-width: var(--anna-max);
   margin: 0 auto;
+}
+
+/* 8rem of vertical padding is cavernous on phones — tighten it. */
+@media (max-width: 767px) {
+  .ann-section {
+    padding-top: var(--anna-space-6);
+    padding-bottom: var(--anna-space-6);
+  }
 }
 
 .ann-section--full {
@@ -733,6 +777,21 @@ body.body-5 {
   color: #1a1206;
   border-color: var(--anna-accent);
   transform: scale(1.06);
+}
+
+/* Phones: reclaim horizontal room for long track titles and
+   grow the play button toward a comfortable touch target. */
+@media (max-width: 560px) {
+  .ann-track {
+    gap: var(--anna-space-2);
+    padding: 10px;
+  }
+
+  .ann-track__play {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
 }
 
 /* ------------------------------------------------------------
@@ -1012,6 +1071,20 @@ body.body-5 {
   border-color: var(--anna-accent);
 }
 
+/* Phones: the 3-column event row would crush the middle column,
+   so stack date / details / CTA vertically. */
+@media (max-width: 560px) {
+  .ann-event {
+    grid-template-columns: 1fr;
+    gap: var(--anna-space-2);
+    align-items: start;
+  }
+
+  .ann-event__cta {
+    justify-self: start;
+  }
+}
+
 /* ------------------------------------------------------------
    STORIES
    ------------------------------------------------------------ */
@@ -1257,6 +1330,17 @@ body.body-5 {
   font-size: var(--anna-fs-xs);
 }
 
+/* iOS Safari auto-zooms into inputs under 16px, which breaks the
+   form layout on focus — hold 16px on touch-sized screens. */
+@media (max-width: 767px) {
+
+  .ann-field input,
+  .ann-field select,
+  .ann-field textarea {
+    font-size: 16px;
+  }
+}
+
 .ann-radio-group {
   display: flex;
   flex-wrap: wrap;
@@ -1281,6 +1365,19 @@ body.body-5 {
   justify-content: space-between;
   gap: var(--anna-space-3);
   margin-top: var(--anna-space-3);
+}
+
+/* Phones: Back + Submit side by side overflow ~320px content,
+   so let the buttons wrap and share the row gracefully. */
+@media (max-width: 560px) {
+  .ann-form__actions {
+    flex-wrap: wrap;
+  }
+
+  .ann-form__actions .ann-btn {
+    flex: 1 1 200px;
+    justify-content: center;
+  }
 }
 
 .ann-terms {
@@ -1659,6 +1756,19 @@ body.body-5 {
   margin-bottom: var(--anna-space-6);
 }
 
+/* Narrow phones: full-width stacked buttons are easier to tap
+   than two squeezed pills side by side. */
+@media (max-width: 400px) {
+  .ann-hero__ctas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ann-hero__ctas .ann-btn {
+    justify-content: center;
+  }
+}
+
 /* --- Meta strip --- */
 .ann-hero__meta {
   display: flex;
@@ -1947,6 +2057,12 @@ html {
   background: #0a0a0a;
   overflow: hidden;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+  max-width: calc(var(--anna-max) + var(--anna-gutter) * 2);
+  margin: 0 auto;
 }
 
 /* --- Faint grid behind everything --- */
@@ -1995,8 +2111,8 @@ html {
 .ann-editorial__content {
   position: relative;
   z-index: 2;
-  max-width: 640px;
-  margin-top: 8vh;
+  max-width: 620px;
+  margin-top: 0;
 }
 
 .ann-editorial__eyebrow {
@@ -2021,11 +2137,122 @@ html {
 .ann-editorial__headline {
   font-family: var(--anna-font-display);
   font-weight: 700;
-  font-size: clamp(2.8rem, 1.4rem + 6vw, 6.6rem);
-  line-height: 0.96;
-  letter-spacing: -0.04em;
+  font-size: clamp(2.5rem, 1.1rem + 5.2vw, 5.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
   color: var(--anna-text);
   margin: 0 0 var(--anna-space-4);
+  /* Owns the letter-swap interaction (see .rls-* below). */
+  --rls-accent: var(--anna-accent);
+  cursor: default;
+  outline: none;
+}
+
+.ann-editorial__headline[data-letter-swap]:focus-visible {
+  outline: 2px solid var(--rls-accent);
+  outline-offset: 8px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   RANDOM LETTER SWAP — vanilla port of ash.html
+   (RandomLetterSwap: letters swap vertically in a random
+   order on hover; spaces sit out of the stagger.)
+   JS splits each [data-rls-line] into .rls-slot cells, each
+   holding a primary char + an absolutely-stacked duplicate.
+   Toggling .is-swapped on the root slides primaries up and
+   duplicates in, with per-letter transition-delays shuffled
+   at run-time — the same effect as the framer-motion source.
+   ============================================================ */
+.rls-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.rls-line--accent {
+  color: var(--rls-accent);
+}
+
+.rls-slot {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: bottom;
+  /* Descenders (g, y) stay visible inside the clipped cell. */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.rls-char {
+  display: inline-block;
+  white-space: pre;
+  will-change: transform;
+}
+
+.rls-primary {
+  position: relative;
+  transition: transform 0.7s var(--anna-ease-out);
+}
+
+.rls-secondary {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateY(115%);
+  transition: transform 0.7s var(--anna-ease-out);
+  /* Swapped-in letters flip the two-tone headline: line 1
+     lands in gold, the gold line lands back in cream. */
+  color: var(--rls-accent);
+}
+
+.rls-line--accent .rls-secondary {
+  color: var(--anna-text);
+}
+
+[data-letter-swap].is-swapped .rls-primary {
+  transform: translateY(-115%);
+}
+
+[data-letter-swap].is-swapped .rls-secondary {
+  transform: translateY(0);
+}
+
+.rls-space {
+  display: inline-block;
+  width: 0.28em;
+  white-space: pre;
+}
+
+.rls-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Gold on cream is too faint — deepen the accent in light UI. */
+html.anna-public-light .ann-editorial__headline {
+  --rls-accent: #8a5a12;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not(.anna-public-dark):not(.anna-public-light)
+    .ann-editorial__headline {
+    --rls-accent: #8a5a12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rls-primary,
+  .rls-secondary {
+    transition: none;
+  }
 }
 
 .ann-editorial__sub {
@@ -2036,13 +2263,13 @@ html {
   max-width: 36ch;
 }
 
-/* --- Photo collage (right side) --- */
+/* --- Photo collage (right column of the grid — no longer
+   absolutely overlapped, so it can't swallow the headline) --- */
 .ann-editorial__collage {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 52%;
+  position: relative;
+  width: 100%;
+  height: min(78vh, 720px);
+  min-height: 480px;
   z-index: 1;
   pointer-events: none;
 }
@@ -2065,32 +2292,46 @@ html {
   display: block;
 }
 
-/* Each photo is a different size + position */
+/* Each photo is a different size + position.
+   The tilt lives in --tilt so the [data-reveal] transforms (which would
+   otherwise override rotate) can compose with it instead of erasing it. */
 .photo-a {
-  top: 6%;
-  right: 22%;
-  width: 34%;
+  top: 5%;
+  right: 26%;
+  width: 38%;
   aspect-ratio: 3 / 4;
   z-index: 3;
-  transform: rotate(-2deg);
+  --tilt: -2deg;
+  transform: rotate(var(--tilt));
 }
 
 .photo-b {
-  top: 4%;
+  top: 2%;
   right: 0;
-  width: 40%;
+  width: 46%;
   aspect-ratio: 4 / 3;
   z-index: 2;
-  transform: rotate(1.5deg);
+  --tilt: 1.5deg;
+  transform: rotate(var(--tilt));
 }
 
 .photo-c {
-  top: 52%;
-  right: 12%;
-  width: 44%;
+  top: 50%;
+  right: 13%;
+  width: 50%;
   aspect-ratio: 4 / 5;
   z-index: 4;
-  transform: rotate(-1deg);
+  --tilt: -1deg;
+  transform: rotate(var(--tilt));
+}
+
+/* Keep the tilt before, during, and after the scale reveal. */
+.ann-editorial__photo[data-reveal="scale"] {
+  transform: scale(0.96) rotate(var(--tilt, 0deg));
+}
+
+.ann-editorial__photo[data-reveal].is-revealed {
+  transform: scale(1) rotate(var(--tilt, 0deg));
 }
 
 /* Vertical labels on photo edges */
@@ -2128,23 +2369,37 @@ html {
 
 
 
+/* --- Laptop layout: give the headline column a little more
+   room so the two-line lockup never wraps at ~1024px. --- */
+@media (max-width: 1200px) and (min-width: 901px) {
+  .ann-editorial {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  }
+
+  .ann-editorial__content {
+    max-width: 560px;
+  }
+}
+
 /* --- Mobile layout: stack the collage below the headline --- */
 @media (max-width: 900px) {
   .ann-editorial {
+    display: block;
     padding-top: 12vh;
     padding-bottom: 6vh;
     min-height: auto;
   }
 
   .ann-editorial__collage {
-    position: relative;
     width: 100%;
-    height: 60vh;
+    height: 64vh;
+    min-height: 380px;
     margin-top: 6vh;
   }
 
   .ann-editorial__content {
     margin-top: 0;
+    max-width: none;
   }
 
   .photo-a {
@@ -2212,6 +2467,23 @@ html {
   border: 1px solid var(--anna-line);
   background: var(--anna-surface);
   aspect-ratio: 4 / 5;
+}
+
+/* A 16:9 video letterboxes badly inside a 4:5 frame (huge black bars,
+   worse on phones), so video blocks keep their native ratio. Older
+   browsers without :has() simply keep the 4:5 fallback. */
+.ann-split__media:has(.ann-split__video) {
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 900px) {
+  .ann-split__media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .ann-split__media:has(.ann-split__video) {
+    aspect-ratio: 16 / 9;
+  }
 }
 
 .ann-split__media img {
@@ -2414,8 +2686,8 @@ html {
    ============================================================ */
 .ann-bottom-left {
   position: fixed;
-  left: var(--anna-gutter);
-  bottom: 24px;
+  left: calc(var(--anna-gutter) + env(safe-area-inset-left, 0px));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   z-index: 9500;
   display: flex;
   align-items: center;
@@ -2480,8 +2752,8 @@ html {
    ============================================================ */
 .ann-brand-fixed {
   position: fixed;
-  top: 24px;
-  left: 24px;
+  top: calc(24px + env(safe-area-inset-top, 0px));
+  left: calc(24px + env(safe-area-inset-left, 0px));
   z-index: 9500;
   display: inline-flex;
   align-items: center;
@@ -2522,8 +2794,8 @@ html {
 /* Mobile: smaller + tight to edge */
 @media (max-width: 767px) {
   .ann-brand-fixed {
-    top: 14px;
-    left: 14px;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: calc(14px + env(safe-area-inset-left, 0px));
     padding: 8px 10px;
   }
 
@@ -2576,8 +2848,8 @@ html {
 .ann-menu-btn {
   display: none;
   position: fixed;
-  top: 18px;
-  right: 18px;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  right: calc(18px + env(safe-area-inset-right, 0px));
   z-index: 9600;
   /* above rail (9000) and brand (9500) */
   width: 44px;
@@ -2807,8 +3079,8 @@ html {
    ============================================================ */
 .ann-back {
   position: fixed;
-  top: 30px;
-  left: 305px;
+  top: calc(30px + env(safe-area-inset-top, 0px));
+  left: calc(305px + env(safe-area-inset-left, 0px));
   z-index: 9600;
   display: inline-flex;
   align-items: center;
@@ -2861,8 +3133,8 @@ html {
 
 @media (max-width: 767px) {
   .ann-back {
-    top: 100px;
-    left: 14px;
+    top: calc(100px + env(safe-area-inset-top, 0px));
+    left: calc(14px + env(safe-area-inset-left, 0px));
     padding: 8px 14px 8px 12px;
     font-size: 10px;
   }
@@ -2870,8 +3142,8 @@ html {
 
 @media (max-width: 1024px) {
   .ann-back {
-    top: 100px;
-    left: 25px;
+    top: calc(100px + env(safe-area-inset-top, 0px));
+    left: calc(25px + env(safe-area-inset-left, 0px));
     padding: 8px 14px 8px 12px;
     font-size: 10px;
   }
@@ -2884,8 +3156,8 @@ html {
    ============================================================ */
 .ann-theme-btn {
   position: fixed;
-  top: 24px;
-  right: calc(var(--anna-side-w) + 24px);
+  top: calc(24px + env(safe-area-inset-top, 0px));
+  right: calc(var(--anna-side-w) + 24px + env(safe-area-inset-right, 0px));
   /* clears the side rail */
   z-index: 9600;
   width: 44px;
@@ -2961,8 +3233,8 @@ body.anna-theme-light .ann-theme-btn:hover {
 
 @media (max-width: 767px) {
   .ann-theme-btn {
-    top: 14px;
-    right: 70px;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: calc(70px + env(safe-area-inset-right, 0px));
     /* clears the mobile menu button */
     width: 40px;
     height: 40px;

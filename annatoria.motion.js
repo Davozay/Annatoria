@@ -449,9 +449,10 @@
     return chars;
   }
 
-  document
-    .querySelectorAll(".ann-editorial__headline, .ann-h2")
-    .forEach(function (h) {
+  // NOTE: .ann-editorial__headline is owned by the letter-swap
+  // in annatoria.js (ash.html port) — splitting it here would
+  // shred its swap cells, so only .ann-h2 headlines animate.
+  document.querySelectorAll(".ann-h2").forEach(function (h) {
       var chars = splitChars(h);
       if (!chars.length) return;
       gsap.set(chars, { yPercent: 115 });

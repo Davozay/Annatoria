@@ -2164,6 +2164,199 @@ function initPublicTheme() {
     update();
   }
 
+  /* ----------------------------------------------------------
+     11. Random letter swap — vanilla port of ash.html
+     (RandomLetterSwap, pingpong mode). Each [data-rls-line]
+     is split into per-letter cells holding a primary char +
+     a stacked duplicate; hovering the headline swaps them
+     vertically in a freshly shuffled order. Spaces sit out
+     of the stagger entirely, like the source.
+     ---------------------------------------------------------- */
+  function initLetterSwap() {
+    var roots = document.querySelectorAll("[data-letter-swap]");
+    if (!roots.length) return;
+
+    var STAGGER = 0.032; // seconds between letters
+    var SWAP_MS = 700; // must match the .rls-* transition
+    var WAIT = 100; // debounce window, like the source
+
+    // Same shuffle as the source (sort by random, not Fisher-Yates).
+    function shuffle(arr) {
+      var a = arr.slice();
+      a.sort(function () {
+        return Math.random() - 0.5;
+      });
+      return a;
+    }
+
+    roots.forEach(function (root) {
+      if (root.dataset.rlsDone) return;
+      root.dataset.rlsDone = "1";
+
+      var lines = root.querySelectorAll("[data-rls-line]");
+      if (!lines.length) return;
+
+      // Split lines into letter cells, collecting the semantic
+      // text for screen readers as we go.
+      var fullText = [];
+      var slots = [];
+      lines.forEach(function (line) {
+        var text = line.textContent;
+        fullText.push(text.trim());
+        line.textContent = "";
+        line.setAttribute("aria-hidden", "true");
+        text.split("").forEach(function (ch) {
+          if (ch === " ") {
+            var gap = document.createElement("span");
+            gap.className = "rls-space";
+            gap.textContent = " "; // NBSP keeps its width
+            line.appendChild(gap);
+            return;
+          }
+          var slot = document.createElement("span");
+          slot.className = "rls-slot";
+          var primary = document.createElement("span");
+          primary.className = "rls-char rls-primary";
+          primary.textContent = ch;
+          var secondary = document.createElement("span");
+          secondary.className = "rls-char rls-secondary";
+          secondary.setAttribute("aria-hidden", "true");
+          secondary.textContent = ch;
+          slot.appendChild(primary);
+          slot.appendChild(secondary);
+          line.appendChild(slot);
+          slots.push(slot);
+        });
+      });
+      if (!slots.length) return;
+
+      var sr = document.createElement("span");
+      sr.className = "rls-sr";
+      sr.textContent = fullText.join(" ");
+      root.appendChild(sr);
+
+      // Reduced motion: resting state only, like the source's
+      // static renderer (no hover handlers, no animation).
+      if (reduceMotion) return;
+
+      function applyOrder() {
+        var order = shuffle(
+          slots.map(function (_, i) {
+            return i;
+          }),
+        );
+        order.forEach(function (slotIdx, i) {
+          var delay = i * STAGGER + "s";
+          var slot = slots[slotIdx];
+          slot.children[0].style.transitionDelay = delay;
+          slot.children[1].style.transitionDelay = delay;
+        });
+      }
+
+      function runStart() {
+        applyOrder();
+        root.classList.add("is-swapped");
+      }
+
+      function runEnd() {
+        applyOrder();
+        root.classList.remove("is-swapped");
+      }
+
+      // Leading + trailing debounce (100ms), like the source,
+      // so hover thrashing still settles to the right state.
+      var startTimer = null;
+      var startTrailing = false;
+      var endTimer = null;
+      var endTrailing = false;
+
+      function debouncedStart() {
+        if (!startTimer) {
+          runStart();
+          startTimer = setTimeout(function () {
+            if (startTrailing) runStart();
+            startTrailing = false;
+            startTimer = null;
+          }, WAIT);
+        } else {
+          startTrailing = true;
+        }
+      }
+
+      function debouncedEnd() {
+        if (!endTimer) {
+          runEnd();
+          endTimer = setTimeout(function () {
+            if (endTrailing) runEnd();
+            endTrailing = false;
+            endTimer = null;
+          }, WAIT);
+        } else {
+          endTrailing = true;
+        }
+      }
+
+      root.addEventListener("mouseenter", debouncedStart);
+      root.addEventListener("mouseleave", debouncedEnd);
+      root.addEventListener("focus", debouncedStart);
+      root.addEventListener("blur", debouncedEnd);
+
+      // Touch / click: play one full swap-and-settle cycle.
+      var tapTimer = null;
+      root.addEventListener("click", function () {
+        if (tapTimer) clearTimeout(tapTimer);
+        debouncedStart();
+        tapTimer = setTimeout(
+          debouncedEnd,
+          slots.length * STAGGER * 1000 + SWAP_MS + 450,
+        );
+      });
+
+      // Scroll trigger: play a full swap-and-settle cycle every
+      // time the headline scrolls into view. A hover owns the
+      // state while it's active, so the showcase yields to it.
+      var hovering = false;
+      root.addEventListener("mouseenter", function () {
+        hovering = true;
+      });
+      root.addEventListener("mouseleave", function () {
+        hovering = false;
+      });
+      root.addEventListener("focus", function () {
+        hovering = true;
+      });
+      root.addEventListener("blur", function () {
+        hovering = false;
+      });
+
+      if ("IntersectionObserver" in window) {
+        var showcaseTimer = null;
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              if (hovering || showcaseTimer) return;
+              showcaseTimer = setTimeout(function () {
+                var hold = slots.length * STAGGER * 1000 + SWAP_MS + 650;
+                if (hovering) {
+                  showcaseTimer = null;
+                  return;
+                }
+                debouncedStart();
+                setTimeout(function () {
+                  if (!hovering) debouncedEnd();
+                  showcaseTimer = null;
+                }, hold);
+              }, 650);
+            });
+          },
+          { threshold: 0.5 },
+        );
+        io.observe(root);
+      }
+    });
+  }
+
   function boot() {
     initReveals();
     initNav();
@@ -2181,5 +2374,6 @@ function initPublicTheme() {
     initAnalytics();
     initAdminTabs();
     initPublicTheme();
+    initLetterSwap();
   }
 })();

@@ -8,6 +8,14 @@
 /* ============================================================
        ADMIN PAGE — page-specific
        ============================================================ */
+/* No side rail on this page, so drop the desktop body offset —
+   otherwise there's a dead 84px strip on one side. */
+@media (min-width: 768px) {
+    body.body-5 {
+        padding-right: 0;
+    }
+}
+
 .ann-admin-page {
     min-height: 100vh;
     padding: calc(var(--anna-space-8) + 40px) var(--anna-gutter) var(--anna-space-6);

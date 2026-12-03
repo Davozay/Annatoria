@@ -5,7 +5,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
 
     <title>Annatoria — Music Artist, Songwriter &amp; Influencer</title>
 
@@ -423,6 +423,7 @@
             src="./assets/mains/anna02.jpg"
             alt="Annatoria — portrait"
             loading="eager"
+            fetchpriority="high"
             decoding="async"
           />
         </div>
@@ -467,10 +468,16 @@
         <div class="ann-editorial__eyebrow" data-reveal-child>
           <span class="ann-editorial__dash"></span> The Ministry in Music
         </div>
-        <h2 class="ann-editorial__headline" data-reveal-child>
-          A voice lifted<br />
-          to glorify<br />
-          God.
+        <h2
+          class="ann-editorial__headline"
+          data-reveal-child
+          data-letter-swap
+          tabindex="0"
+        >
+          <span class="rls-line" data-rls-line>A voice lifted</span>
+          <span class="rls-line rls-line--accent" data-rls-line
+            >to glorify God.</span
+          >
         </h2>
         <p class="ann-editorial__sub" data-reveal-child>
           Worship and testimony in every song — ministering hope,
